@@ -2,7 +2,12 @@
 
 Your Mac's camera catches you scrolling your phone and tells you to put it down.
 
-<img src="docs/screenshot.jpg" width="460" alt="Phone Down: watching, one pickup today, 37 seconds on the phone">
+<img src="docs/watching.png" width="400" alt="Phone Down watching: EYES ON THE WORK., three pickups today"> <img src="docs/on-phone.png" width="400" alt="Phone Down on your phone: PHONE DOWN. with a running clock in red brackets">
+
+<img src="docs/banner.png" width="250" alt="The banner at the top of the screen: PHONE DOWN. On your phone for 42s">
+
+Made in the [Scandalous AI](https://scandalousai.com) look: a light scan room, pixel type, and red brackets
+only on the find. Here the find is your phone. (Pictures drawn with sample pickups by `tools/render-screens.sh`.)
 
 You sit down to work, pick up your phone for a second, and twenty minutes are gone. Screen Time lives on the
 phone, which is the thing you've stopped paying attention to. Phone Down watches from the other side: the Mac
@@ -66,9 +71,9 @@ survives rebuilds. Without one it signs ad hoc, and macOS may ask for the camera
 
 ### Fonts (optional)
 
-Put font files in `fonts/` before building and they're bundled into the app. It looks for Raptor V3 Black
-(headlines), JetBrains Mono (numbers) and Hanken Grotesk (text), and uses the system fonts for any that are
-missing. `fonts/` is git-ignored, so licensed fonts stay on your machine.
+Put font files in `fonts/` before building and they're bundled into the app. It looks for Scanline Black and
+Medium (Scandalous AI's own pixel face, not included here) and Rajdhani Medium, SemiBold and Bold (free on
+Google Fonts), and uses the system fonts for any that are missing. `fonts/` is git-ignored.
 
 ## Tune it
 
@@ -99,10 +104,12 @@ Sources/
   MainView.swift   the window
   LiveView.swift   the camera view and signal readout
   Style.swift      colours, fonts, buttons
+assets/            the Scandalous AI wordmark
 build-app.sh       build, sign, install
 make-icon.swift    draws AppIcon.icns
+tools/             render-screens.sh draws the README pictures without a camera
 ```
 
 ## Licence
 
-MIT
+MIT for the code. The Scandalous AI name, wordmark and look belong to Scandalous AI and aren't covered by it.

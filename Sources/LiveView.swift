@@ -45,8 +45,8 @@ struct SignalsView: View {
         Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
             ForEach(model.rows, id: \.0) { row in
                 GridRow {
-                    Text(row.0).font(Brand.body(12)).foregroundStyle(Brand.cloud.opacity(0.55))
-                    Text(row.1).font(Brand.mono(12)).foregroundStyle(Brand.cloud).lineLimit(2)
+                    Text(row.0).font(Brand.body(15)).foregroundStyle(Brand.inkMuted)
+                    Text(row.1).font(Brand.body(15, .semibold)).foregroundStyle(Brand.ink).monospacedDigit().lineLimit(2)
                 }
             }
         }

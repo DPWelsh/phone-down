@@ -22,9 +22,10 @@ swiftc -swift-version 5 -parse-as-library -O -target arm64-apple-macos14.0 \
   "$HERE"/Sources/*.swift -o "$C/MacOS/PhoneDown"
 
 cp "$HERE/AppIcon.icns" "$C/Resources/AppIcon.icns"
+cp "$HERE/assets/scandalous-wordmark.svg" "$C/Resources/wordmark.svg"
 
 # Optional fonts: anything in fonts/ is bundled and registered for this app only (Sources/Style.swift).
-# The app looks for RaptorV3-Black (headlines), JetBrains Mono (numbers) and Hanken Grotesk (text),
+# The app looks for Scanline Black + Medium (the Scandalous AI pixel face) and Rajdhani Medium, SemiBold and Bold,
 # and falls back to the system faces for any that are missing.
 mkdir -p "$C/Resources/Fonts"
 find "$HERE/fonts" -maxdepth 1 \( -name '*.otf' -o -name '*.ttf' -o -name '*.woff2' \) -exec cp {} "$C/Resources/Fonts/" \; 2>/dev/null || true

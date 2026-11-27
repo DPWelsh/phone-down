@@ -1,5 +1,6 @@
-// make-icon.swift: draws AppIcon.icns (a phone with a slash through it).
-//   swift tools/phone-down/make-icon.swift && iconutil -c icns tools/phone-down/AppIcon.iconset -o tools/phone-down/AppIcon.icns
+// make-icon.swift: draws AppIcon.icns in the Scandalous AI logomark's style: white tile, red corner brackets,
+// and a pixel phone (the find) on the same 64-unit grid the logomark's S uses, one red cell on its left edge.
+//   swift make-icon.swift && iconutil -c icns AppIcon.iconset -o AppIcon.icns && rm -rf AppIcon.iconset
 import AppKit
 
 let here = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
@@ -7,35 +8,46 @@ let set = here.appendingPathComponent("AppIcon.iconset")
 try? FileManager.default.removeItem(at: set)
 try! FileManager.default.createDirectory(at: set, withIntermediateDirectories: true)
 
-let core = NSColor(red: 0x1a / 255, green: 0x1c / 255, blue: 0x12 / 255, alpha: 1)
-let cloud = NSColor(red: 0xed / 255, green: 0xed / 255, blue: 0xeb / 255, alpha: 1)
-let prompt = NSColor(red: 0x7b / 255, green: 0xa2 / 255, blue: 0xe0 / 255, alpha: 1)
+let ink = NSColor(red: 0x0B / 255, green: 0x0B / 255, blue: 0x0C / 255, alpha: 1)
+let find = NSColor(red: 0xE5 / 255, green: 0x32 / 255, blue: 0x2D / 255, alpha: 1)
+
+// 5 x 9 cells of 64 units, centred where the logomark's S sits.
+let phone = ["11111", "20101", "10001", "10001", "10001", "10001", "10001", "10001", "11111"]
 
 func draw(_ px: Int) -> Data {
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8, samplesPerPixel: 4,
                                hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    NSGraphicsContext.current?.shouldAntialias = false // crisp pixel edges, like the logomark's crispEdges
     let s = CGFloat(px) / 1024
-    // macOS icon grid: 824pt tile inset 100pt.
-    core.setFill()
-    NSBezierPath(roundedRect: NSRect(x: 100 * s, y: 100 * s, width: 824 * s, height: 824 * s), xRadius: 185 * s, yRadius: 185 * s).fill()
-    // The phone.
-    let phone = NSBezierPath(roundedRect: NSRect(x: 362 * s, y: 252 * s, width: 300 * s, height: 520 * s), xRadius: 58 * s, yRadius: 58 * s)
-    phone.lineWidth = 34 * s
-    cloud.setStroke(); phone.stroke()
-    let speaker = NSBezierPath()
-    speaker.move(to: NSPoint(x: 472 * s, y: 712 * s)); speaker.line(to: NSPoint(x: 552 * s, y: 712 * s))
-    speaker.lineWidth = 26 * s; speaker.lineCapStyle = .round; speaker.stroke()
-    // The slash, cut out of the phone with a Core gap.
-    func slash(_ width: CGFloat, _ color: NSColor) {
-        let p = NSBezierPath()
-        p.move(to: NSPoint(x: 300 * s, y: 760 * s)); p.line(to: NSPoint(x: 724 * s, y: 264 * s))
-        p.lineWidth = width * s; p.lineCapStyle = .round
-        color.setStroke(); p.stroke()
+    // SVG coordinates (y down) to AppKit (y up).
+    func rect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> NSRect {
+        NSRect(x: x * s, y: (1024 - y - h) * s, width: w * s, height: h * s)
     }
-    slash(110, core)
-    slash(46, prompt)
+    // macOS icon grid: the tile is 824 units inset 100, so scale the logomark's 1024 artwork into it.
+    let inset: CGFloat = 100, k: CGFloat = 824 / 1024
+    func art(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> NSRect { rect(inset + x * k, inset + y * k, w * k, h * k) }
+
+    NSGraphicsContext.current?.shouldAntialias = true
+    NSColor.white.setFill()
+    NSBezierPath(roundedRect: art(0, 0, 1024, 1024), xRadius: 224 * k * s, yRadius: 224 * k * s).fill()
+    NSGraphicsContext.current?.shouldAntialias = false
+
+    // Brackets: the logomark's exact corners (arm 152, stroke 30).
+    find.setFill()
+    for (x, y, w, h) in [(184, 208, 152, 30), (184, 208, 30, 152), (688, 208, 152, 30), (810, 208, 30, 152),
+                         (184, 834, 152, 30), (184, 712, 30, 152), (688, 834, 152, 30), (810, 712, 30, 152)] as [(CGFloat, CGFloat, CGFloat, CGFloat)] {
+        art(x, y, w, h).fill()
+    }
+    // The phone: 320 x 576, centred between the brackets.
+    let x0: CGFloat = 352, y0: CGFloat = 248
+    for (r, row) in phone.enumerated() {
+        for (c, ch) in row.enumerated() where ch != "0" {
+            (ch == "2" ? find : ink).setFill()
+            art(x0 + CGFloat(c) * 64, y0 + CGFloat(r) * 64, 64, 64).fill()
+        }
+    }
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])!
 }

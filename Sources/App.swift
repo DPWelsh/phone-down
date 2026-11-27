@@ -86,19 +86,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func showWindow() {
         if window == nil {
-            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 640),
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 700),
                              styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                              backing: .buffered, defer: false)
             w.title = "Phone Down"
             w.titleVisibility = .hidden
             w.titlebarAppearsTransparent = true
             w.isMovableByWindowBackground = true
-            w.backgroundColor = Brand.coreNS
-            w.appearance = NSAppearance(named: .darkAqua)
+            w.backgroundColor = Brand.groundNS
+            w.appearance = NSAppearance(named: .aqua)
             w.isReleasedWhenClosed = false
             w.contentView = NSHostingView(rootView: MainView(state: state, session: watcher.session))
-            w.setFrameAutosaveName("PhoneDownWindow")
-            if !w.setFrameUsingName("PhoneDownWindow") { w.center() }
+            w.setFrameAutosaveName("PhoneDownScanRoom")
+            if !w.setFrameUsingName("PhoneDownScanRoom") { w.center() }
             window = w
         }
         NSApp.activate(ignoringOtherApps: true)

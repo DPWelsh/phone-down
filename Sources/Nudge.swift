@@ -44,21 +44,20 @@ final class BannerModel: ObservableObject {
 struct BannerView: View {
     @ObservedObject var model: BannerModel
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: model.alert ? "iphone.slash" : "checkmark.circle.fill")
-                .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(Brand.cloud)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(model.title).font(Brand.headline(24)).tracking(-0.6)
-                Text(model.detail).font(Brand.mono(13)).opacity(0.75)
+        HStack(spacing: 16) {
+            PixelPhone(cell: 4)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(model.title).font(Brand.headline(20))
+                Text(model.detail).font(Brand.body(16, .semibold)).foregroundStyle(Brand.inkMuted).monospacedDigit()
             }
         }
-        .foregroundStyle(Brand.cloud)
-        .padding(.horizontal, 24).padding(.vertical, 14)
-        .background(Capsule().fill(model.alert ? Brand.blackberry : Brand.core))
-        .overlay(Capsule().strokeBorder(Brand.cloud.opacity(0.15), lineWidth: 1))
+        .foregroundStyle(Brand.ink)
+        .padding(.horizontal, 20).padding(.vertical, 14)
+        .background(Rectangle().fill(Brand.panel))
+        .overlay(Rectangle().strokeBorder(Brand.ink, lineWidth: 2))
+        .overlay { if model.alert { Brackets(arm: 14, width: 4).fill(Brand.find).padding(-8) } }
         .fixedSize()
-        .padding(8)
+        .padding(14)
     }
 }
 
@@ -89,15 +88,15 @@ final class Banner {
 
     func onPhone(_ seconds: Double) {
         model.alert = true
-        model.title = "Phone down."
+        model.title = "PHONE DOWN."
         model.detail = "On your phone for \(clock(seconds))"
         show()
     }
 
     func back(_ seconds: Double, today: Int) {
         model.alert = false
-        model.title = "Back. \(clock(seconds)) on the phone."
-        model.detail = today == 1 ? "First pickup today" : "Pickup \(today) today"
+        model.title = "BACK."
+        model.detail = "\(clock(seconds)) on the phone. " + (today == 1 ? "First pickup today." : "Pickup \(today) today.")
         show()
         let work = DispatchWorkItem { [weak self] in self?.hide() }
         hideWork = work

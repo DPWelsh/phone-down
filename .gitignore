@@ -1,0 +1,4 @@
+dist/
+fonts/
+*.iconset/
+.DS_Store
